@@ -26,10 +26,26 @@ input:focus,select:focus{border-color:var(--accent2);box-shadow:0 0 0 2px #66a9f
 .quick{margin-top:18px}.quick h3{margin:0 0 10px;font-size:16px}.quicklist{display:flex;flex-wrap:wrap;gap:7px}.quicklist button{border:1px solid var(--border);background:#0c1727;color:#d9e7fa;border-radius:999px;padding:8px 11px;cursor:pointer;font-size:13px}
 footer{text-align:center;color:var(--muted);font-size:12px;padding:18px}
 @media(max-width:650px){.grid{grid-template-columns:1fr;gap:10px}.swap{width:100%;height:40px}.card{padding:15px}.tabs{gap:6px}.tab{padding:8px 10px;font-size:13px}}
+
+/* Theme switch: light mode overrides */
+.theme-btn{margin-top:14px;font-weight:700}
+body[data-theme="light"]{
+  --bg:#f4f7fb;--panel:#ffffff;--panel2:#eaf0f7;--text:#172334;--muted:#5b6b7f;
+  --accent:#0b9b82;--accent2:#2778d8;--border:#d2dce8;
+  background:linear-gradient(140deg,#f6f9fd,#eaf1f9 65%,#f8fbff);color:var(--text)
+}
+body[data-theme="light"] .card{background:rgba(255,255,255,.95);box-shadow:0 12px 30px #18324b12}
+body[data-theme="light"] input,body[data-theme="light"] select{background:#fff;color:var(--text)}
+body[data-theme="light"] .result{background:#f1f7fc;border-color:#c8dcec}
+body[data-theme="light"] .result strong{color:#087e6b}
+body[data-theme="light"] .quicklist button{background:#fff;color:var(--text)}
+body[data-theme="light"] .tab.active{color:#fff}
+body[data-theme="light"] .swap{background:#eaf3fb}
+
 </style>
 </head>
 <body>
-<header><h1>🛠 현장 단위 변환 계산기</h1><p>기계·생산·설비 현장에서 빠르게 단위 변환</p></header>
+<header><h1>🛠 현장 단위 변환 계산기</h1><p>기계·생산·설비 현장에서 빠르게 단위 변환</p><button id="themeToggle" class="btn theme-btn" type="button">☀️ 화이트모드</button></header>
 <div class="wrap">
 <div class="tabs" id="tabs"></div>
 <section class="card">
@@ -84,7 +100,20 @@ const groups = {
 };
 const labels=Object.keys(groups);let current=labels[0];
 const tabs=document.getElementById('tabs'),from=document.getElementById('from'),to=document.getElementById('to'),val=document.getElementById('value'),result=document.getElementById('result'),formula=document.getElementById('formula'),quick=document.getElementById('quick');
-function makeTabs(){tabs.innerHTML='';labels.forEach(cat=>{let b=document.createElement('button');b.className='tab'+(cat===current?' active':'');b.textContent=cat;b.onclick=()=>{current=cat;makeTabs();populate();};tabs.appendChild(b)})}
+function makeTabs(){tabs.innerHTML='';labels.forEach(cat=>{let b=document.createElement('button');b.className='tab'+(cat===current?' active':'');b.textContent=cat;b.onclick=()=>{current=cat;
+// Theme setting (dark is the default)
+const themeToggle=document.getElementById('themeToggle');
+function setTheme(theme){
+  document.body.dataset.theme=theme;
+  themeToggle.textContent=theme==='light'?'🌙 다크모드':'☀️ 화이트모드';
+  try{localStorage.setItem('unit-converter-theme',theme)}catch(e){}
+}
+let savedTheme='dark';
+try{savedTheme=localStorage.getItem('unit-converter-theme')||'dark'}catch(e){}
+setTheme(savedTheme);
+themeToggle.addEventListener('click',()=>setTheme(document.body.dataset.theme==='light'?'dark':'light'));
+
+makeTabs();populate();};tabs.appendChild(b)})}
 function populate(){let units=groups[current];[from,to].forEach(s=>s.innerHTML='');units.forEach((u,i)=>{let opt1=new Option(`${u[0]} — ${u[1]}`,i),opt2=new Option(`${u[0]} — ${u[1]}`,i);from.add(opt1);to.add(opt2)});from.value='0';to.value=units.length>1?'1':'0';quick.innerHTML='';let pairs=[];
 if(current==='길이')pairs=[['in','ft'],['ft','m'],['mi','km'],['nmi','km']];
 if(current==='압력')pairs=[['psi','kPa'],['bar','kPa'],['atm','kPa'],['MPa','bar']];
@@ -113,6 +142,19 @@ result.textContent=`${fmt(y)} ${b[0]}`}
 function fmt(n){if(!Number.isFinite(n))return String(n);return n.toLocaleString('ko-KR',{maximumSignificantDigits:10})}
 [val,from,to].forEach(el=>el.addEventListener('input',calc));document.getElementById('swap').onclick=()=>{let t=from.value;from.value=to.value;to.value=t;calc()};
 document.getElementById('copy').onclick=async()=>{let text=result.textContent;try{await navigator.clipboard.writeText(text);document.getElementById('copy').textContent='복사됨 ✓';setTimeout(()=>document.getElementById('copy').textContent='결과 복사',1200)}catch{alert('복사할 결과: '+text)}};
+
+// Theme setting (dark is the default)
+const themeToggle=document.getElementById('themeToggle');
+function setTheme(theme){
+  document.body.dataset.theme=theme;
+  themeToggle.textContent=theme==='light'?'🌙 다크모드':'☀️ 화이트모드';
+  try{localStorage.setItem('unit-converter-theme',theme)}catch(e){}
+}
+let savedTheme='dark';
+try{savedTheme=localStorage.getItem('unit-converter-theme')||'dark'}catch(e){}
+setTheme(savedTheme);
+themeToggle.addEventListener('click',()=>setTheme(document.body.dataset.theme==='light'?'dark':'light'));
+
 makeTabs();populate();
 </script>
 </body>
